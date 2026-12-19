@@ -1,0 +1,143 @@
+const feed = document.getElementById('feed');
+const $ = (id) => document.getElementById(id);
+// never show a trip that has already left, even if the daily update stops
+const deals = (window.FEED?.deals ?? []).filter((d) => d.out > new Date().toISOString().slice(0, 10));
+const BATCH = 12;
+
+const store = {
+  get: () => { try { return new Set(JSON.parse(localStorage.getItem('gonow.saved')) ?? []); } catch { return new Set(); } },
+  set: (s) => { try { localStorage.setItem('gonow.saved', JSON.stringify([...s])); } catch { /* private mode */ } },
+};
+const saved = store.get();
+const idOf = (d) => `${d.from}-${d.to}-${d.out}`;
+const state = { tab: 'flights', savedOnly: false, list: [], shown: 0 };
+
+// Same shuffle all day, a new one tomorrow.
+function shuffle(items) {
+  let seed = Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
+  const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const nights = (d) => Math.round((new Date(d.back) - new Date(d.out)) / 864e5);
+
+function route(d) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 390 200');
+  svg.setAttribute('class', 'route');
+  svg.setAttribute('aria-hidden', 'true');
+  // longer trips arc higher
+  const lift = d.region === 'Europe' ? 40 : 0;
+  svg.innerHTML = `<path class="path" d="M40 165 Q 180 ${lift - 20} 340 70"/>
+    <circle cx="40" cy="165" r="5"/>
+    <path class="head" d="M-10 -9 L12 0 L-10 9 L-5 0Z" transform="translate(344 72.5) rotate(31)"/>`;
+  for (const [code, x, y] of [[d.from, 24, 192], [d.to, 322, 104]]) {
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y); t.textContent = code;
+    svg.append(t);
+  }
+  return svg;
+}
+
+function card(d) {
+  const c = el('article', 'card');
+  c.dataset.region = d.region;
+  c.append(route(d));
+  c.append(el('p', 'where', `${d.fromCity} → ${d.country}`), el('h2', 'city', d.city));
+
+  const price = el('p', 'price');
+  price.append(el('b', '', `£${Math.round(d.price)}`), el('span', '', 'return, 1 adult'));
+
+  const facts = el('dl', 'facts');
+  const n = nights(d);
+  for (const [k, v] of [
+    ['Dates', `${day(d.out)} – ${day(d.back)}`],
+    [n === 0 ? 'Trip' : 'Nights', n === 0 ? 'Same day' : String(n)],
+    ['Stops', d.stops === 0 ? 'Direct' : `Up to ${d.stops}`],
+  ]) { const box = el('div'); box.append(el('dt', '', k), el('dd', '', v)); facts.append(box); }
+
+  const actions = el('div', 'actions');
+  const go = el('a', 'go', 'Check this fare');
+  go.href = d.url; go.target = '_blank'; go.rel = 'noopener sponsored';
+  const heart = el('button', 'heart', '♥');
+  heart.setAttribute('aria-label', `Save ${d.city}`);
+  heart.setAttribute('aria-pressed', saved.has(idOf(d)));
+  heart.addEventListener('click', () => {
+    saved.has(idOf(d)) ? saved.delete(idOf(d)) : saved.add(idOf(d));
+    store.set(saved);
+    heart.setAttribute('aria-pressed', saved.has(idOf(d)));
+    $('savedCount').textContent = saved.size;
+  });
+  actions.append(go, heart);
+
+  const when = d.seen ? `Fare seen ${day(d.seen)}` : 'Recently seen fare';
+  const small = el('p', 'small', `${d.airline} · ${when}. Prices and seats can change; bags may cost extra. We may earn commission if you book. `);
+  const about = el('a', '', 'About & privacy');
+  about.href = 'about.html';
+  small.append(about);
+  c.append(price, facts, actions, small);
+  return c;
+}
+
+function more() {
+  const next = state.list.slice(state.shown, state.shown + BATCH);
+  next.forEach((d) => feed.append(card(d)));
+  state.shown += next.length;
+}
+
+function message(title, text) {
+  const box = el('div', 'empty');
+  box.append(el('h2', '', title), el('p', '', text));
+  feed.append(box);
+}
+
+function render() {
+  feed.replaceChildren();
+  feed.scrollTop = 0;
+  state.shown = 0;
+  $('filters').hidden = state.tab !== 'flights';
+  if (state.tab !== 'flights') {
+    return message(state.tab === 'holidays' ? 'Holidays are next' : 'Activities are next', 'Only flights have real data so far.');
+  }
+  const max = Number($('max').value);
+  const where = $('where').value;
+  const list = deals.filter((d) =>
+    state.savedOnly ? saved.has(idOf(d))
+      : d.from === $('from').value && (where === 'Anywhere' || d.region === where) && (!max || d.price <= max));
+  state.list = shuffle(list);
+  if (!state.list.length) {
+    return state.savedOnly
+      ? message('Nothing saved yet', 'Tap the heart on a fare to keep it here.')
+      : message('No fares match', 'Try a higher price or a different part of the world.');
+  }
+  more();
+}
+
+// filters are built from what is actually in the data
+for (const [code, name] of new Map(deals.map((d) => [d.from, d.fromCity]))) $('from').append(new Option(name, code));
+$('from').value = 'LON';
+for (const r of ['Anywhere', 'Europe', 'Americas', 'Asia', 'Middle East', 'Africa', 'Oceania']) $('where').append(new Option(r, r));
+$('savedCount').textContent = saved.size;
+
+['from', 'where', 'max'].forEach((id) => $(id).addEventListener('change', () => {
+  state.savedOnly = false; $('savedBtn').setAttribute('aria-pressed', 'false'); render();
+}));
+$('savedBtn').addEventListener('click', () => {
+  state.savedOnly = !state.savedOnly;
+  $('savedBtn').setAttribute('aria-pressed', state.savedOnly);
+  render();
+});
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('is-on', x === b));
+  state.tab = b.dataset.tab; render();
+}));
+feed.addEventListener('scroll', () => {
+  if (feed.scrollTop + feed.clientHeight * 3 > feed.scrollHeight && state.shown < state.list.length) more();
+}, { passive: true });
+
+render();

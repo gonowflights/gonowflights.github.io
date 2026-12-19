@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640">
+  <defs>
+    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="512" y1="0" x2="812" y2="0">
+      <stop offset="0" stop-color="#FF7F36"/>
+      <stop offset="1" stop-color="#FFC84A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="640" fill="#0B1B3A"/>
+  <g transform="translate(70 64) scale(0.5)">
+    <path d="M703.5 351.3 A250 250 0 1 0 762 512" fill="none" stroke="#FFFFFF" stroke-width="84"/>
+    <path d="M512 470 H690 V424 L812 512 L690 600 V554 H512 Z" fill="url(#sun)"/>
+  </g>
+  <text x="560" y="370" font-family="'Arial Black','Segoe UI Black',Impact,sans-serif" font-size="200" font-weight="900" fill="#FFFFFF" letter-spacing="2">GO NOW</text>
+  <text x="566" y="452" font-family="'Segoe UI',Arial,sans-serif" font-size="44" font-weight="600" fill="#FFC84A" letter-spacing="9">FLIGHT DEALS, DAILY</text>
+</svg>

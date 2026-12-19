@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1B3A">
+  <title>Go Now — flight finds</title>
+  <meta name="description" content="Swipe through return fares from UK cities, refreshed daily.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta property="og:title" content="Go Now — flight finds">
+  <meta property="og:description" content="Swipe through return fares from UK cities, refreshed daily.">
+  <meta property="og:image" content="https://gonowflights.github.io/assets/share.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brandrow">
+        <svg class="mark" viewBox="200 200 640 640" aria-label="Go Now">
+          <path d="M703.5 351.3 A250 250 0 1 0 762 512" fill="none" stroke="#fff" stroke-width="84"/>
+          <path d="M512 470H690V424L812 512 690 600V554H512Z" fill="#FFA140"/>
+        </svg>
+        <nav class="tabs" aria-label="Type">
+          <button class="tab is-on" data-tab="flights">Flights</button>
+          <button class="tab" data-tab="holidays">Holidays</button>
+          <button class="tab" data-tab="activities">Activities</button>
+        </nav>
+        <button class="saved" id="savedBtn" aria-pressed="false">♥ <span id="savedCount">0</span></button>
+      </div>
+      <div class="filters" id="filters">
+        <label><span>From</span><select id="from"></select></label>
+        <label><span>Where</span><select id="where"></select></label>
+        <label><span>Up to</span><select id="max">
+          <option value="0">Any price</option><option value="50">£50</option><option value="100">£100</option>
+          <option value="250">£250</option><option value="500">£500</option>
+        </select></label>
+      </div>
+    </header>
+    <main class="feed" id="feed" tabindex="0"></main>
+  </div>
+  <script src="data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

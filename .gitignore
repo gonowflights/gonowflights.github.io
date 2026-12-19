@@ -1,0 +1,7 @@
+.env
+data/
+node_modules/
+logs/
+web/data.js
+.ai-artifacts/
+.claude/

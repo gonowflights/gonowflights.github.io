@@ -85,3 +85,19 @@ html:has(body.doc) { height: auto; }
   .facts { margin: 10px 0; }
 }
 .filters[hidden] { display: none; }
+
+/* lively feed: globe behind, action rail on the right, text rises in as the card arrives */
+.globe { position: absolute; left: 0; top: 116px; width: 100%; height: calc(100% - 430px); z-index: -1; }
+.rail { position: absolute; right: 10px; bottom: 262px; display: flex; flex-direction: column; gap: 10px; z-index: 1; }
+.bubble { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 52px; background: none; border: 0; cursor: pointer; color: var(--ink); text-decoration: none; }
+.bubble .ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgb(5 12 28 / .65); border: 1px solid var(--line); font-size: 20px; }
+.bubble small { font-size: 11px; font-weight: 700; text-shadow: 0 1px 4px #000; }
+.bubble.heart { width: 52px; border: 0; background: none; font-size: inherit; }
+.heart[aria-pressed="true"] .ico { color: #ff7f36; border-color: #ff7f36; animation: pop .35s ease; }
+.city { padding-right: 62px; }
+.live > .where, .live > .city, .live > .price, .live > .facts, .live > .actions { animation: rise .5s cubic-bezier(.2,.8,.2,1) backwards; }
+.live > .city { animation-delay: .06s; } .live > .price { animation-delay: .14s; } .live > .facts { animation-delay: .2s; } .live > .actions { animation-delay: .26s; }
+@keyframes rise { from { transform: translateY(26px); } }
+@keyframes pop { 50% { transform: scale(1.3); } }
+@media (max-height: 640px) { .globe { display: none; } .rail { bottom: auto; top: 130px; } }
+@media (prefers-reduced-motion: reduce) { .card * { animation: none !important; } }

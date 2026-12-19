@@ -25,36 +25,18 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const nights = (d) => Math.round((new Date(d.back) - new Date(d.out)) / 864e5);
 
-function route(d) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 390 200');
-  svg.setAttribute('class', 'route');
-  svg.setAttribute('aria-hidden', 'true');
-  // longer trips arc higher
-  const lift = d.region === 'Europe' ? 40 : 0;
-  svg.innerHTML = `<path class="path" d="M40 165 Q 180 ${lift - 20} 340 70"/>
-    <circle cx="40" cy="165" r="5"/>
-    <path class="head" d="M-10 -9 L12 0 L-10 9 L-5 0Z" transform="translate(344 72.5) rotate(31)"/>`;
-  for (const [code, x, y] of [[d.from, 24, 192], [d.to, 322, 104]]) {
-    const t = document.createElementNS(ns, 'text');
-    t.setAttribute('x', x); t.setAttribute('y', y); t.textContent = code;
-    svg.append(t);
-  }
-  return svg;
-}
-
 // Things to do is a Tiqets partner link; places to stay is a plain link for now.
 function extras(d) {
   const q = encodeURIComponent(`${d.city}, ${d.country}`);
   // a same-day trip still needs a checkout date after check-in
   const checkout = d.back > d.out ? d.back : new Date(Date.parse(d.out) + 864e5).toISOString().slice(0, 10);
-  const row = el('div', 'extras');
+  const row = el('div', 'rail');
   for (const [label, url] of [
     ['Things to do', d.todo ?? `https://www.getyourguide.com/s/?q=${q}`],
     ['Places to stay', `https://www.booking.com/searchresults.html?ss=${q}&checkin=${d.out}&checkout=${checkout}`],
   ]) {
-    const a = el('a', 'extra', label);
+    const a = el('a', 'bubble');
+    a.append(el('span', 'ico', label === 'Things to do' ? '🎟️' : '🛏️'), el('small', '', label === 'Things to do' ? 'To do' : 'Stay'));
     a.href = url; a.target = '_blank'; a.rel = url === d.todo ? 'noopener sponsored' : 'noopener';
     a.setAttribute('aria-label', `${label} in ${d.city}`);
     row.append(a);
@@ -65,7 +47,7 @@ function extras(d) {
 function card(d) {
   const c = el('article', 'card');
   c.dataset.region = d.region;
-  c.append(route(d));
+  
   c.append(el('p', 'where', `${d.fromCity} → ${d.country}`), el('h2', 'city', d.city));
 
   const price = el('p', 'price');
@@ -82,7 +64,8 @@ function card(d) {
   const actions = el('div', 'actions');
   const go = el('a', 'go', 'Check this fare');
   go.href = d.url; go.target = '_blank'; go.rel = 'noopener sponsored';
-  const heart = el('button', 'heart', '♥');
+  const heart = el('button', 'bubble heart');
+  heart.append(el('span', 'ico', '♥'), el('small', '', 'Save'));
   heart.setAttribute('aria-label', `Save ${d.city}`);
   heart.setAttribute('aria-pressed', saved.has(idOf(d)));
   heart.addEventListener('click', () => {
@@ -91,14 +74,26 @@ function card(d) {
     heart.setAttribute('aria-pressed', saved.has(idOf(d)));
     $('savedCount').textContent = saved.size;
   });
-  actions.append(go, heart);
+  actions.append(go);
+  const share = el('button', 'bubble');
+  share.append(el('span', 'ico', '↗'), el('small', '', 'Share'));
+  share.addEventListener('click', async () => {
+    const data = { title: 'Go Now', text: `${d.fromCity} to ${d.city} £${Math.round(d.price)} return, seen recently`, url: 'https://gonowflights.github.io' };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else { await navigator.clipboard.writeText(`${data.text} ${data.url}`); share.lastChild.textContent = 'Copied'; }
+    } catch { /* cancelled */ }
+  });
+  const rail = extras(d);
+  rail.prepend(heart, share);
 
   const when = d.seen ? `Fare seen ${day(d.seen)}` : 'Recently seen fare';
   const small = el('p', 'small', `${d.airline} · ${when}. Prices and seats can change; bags may cost extra. We may earn commission if you book. `);
   const about = el('a', '', 'About & privacy');
   about.href = 'about.html';
   small.append(about);
-  c.append(price, facts, actions, extras(d), small);
+  c.append(rail, price, facts, actions, small);
+  window.addGlobe(c, d);
   return c;
 }
 

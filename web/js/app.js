@@ -44,6 +44,24 @@ function route(d) {
   return svg;
 }
 
+// Things to do and places to stay. Plain links until the Travelpayouts partner links are added.
+function extras(d) {
+  const q = encodeURIComponent(`${d.city}, ${d.country}`);
+  // a same-day trip still needs a checkout date after check-in
+  const checkout = d.back > d.out ? d.back : new Date(Date.parse(d.out) + 864e5).toISOString().slice(0, 10);
+  const row = el('div', 'extras');
+  for (const [label, url] of [
+    ['Things to do', `https://www.getyourguide.com/s/?q=${q}`],
+    ['Places to stay', `https://www.booking.com/searchresults.html?ss=${q}&checkin=${d.out}&checkout=${checkout}`],
+  ]) {
+    const a = el('a', 'extra', label);
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', `${label} in ${d.city}`);
+    row.append(a);
+  }
+  return row;
+}
+
 function card(d) {
   const c = el('article', 'card');
   c.dataset.region = d.region;
@@ -80,7 +98,7 @@ function card(d) {
   const about = el('a', '', 'About & privacy');
   about.href = 'about.html';
   small.append(about);
-  c.append(price, facts, actions, small);
+  c.append(price, facts, actions, extras(d), small);
   return c;
 }
 

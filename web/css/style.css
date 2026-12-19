@@ -62,6 +62,8 @@ button, select, a { -webkit-tap-highlight-color: transparent; }
 .go { flex: 1; display: grid; place-items: center; min-height: 52px; border-radius: 14px; background: var(--sunrise); color: var(--navy); font-weight: 800; font-size: 17px; text-decoration: none; }
 .heart { width: 52px; border-radius: 14px; border: 1px solid var(--line); background: rgb(0 0 0 / .22); font-size: 22px; cursor: pointer; }
 .heart[aria-pressed="true"] { color: #ff7f36; border-color: #ff7f36; }
+.extras { display: flex; gap: 10px; margin-top: 10px; }
+.extra { flex: 1; display: grid; place-items: center; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgb(0 0 0 / .22); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; }
 .small { margin-top: 10px; font-size: 11px; line-height: 1.45; color: var(--soft); }
 
 .small a, .page a { color: var(--gold); }

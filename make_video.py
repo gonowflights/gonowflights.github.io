@@ -11,9 +11,12 @@ WHITE, SOFT, GOLD, ORANGE, NAVY = (255, 255, 255), (190, 200, 222), (255, 200, 7
 SKY = {"Americas": (106, 63, 160), "Asia": (194, 69, 107), "Middle East": (201, 112, 44), "Africa": (181, 83, 43), "Europe": (27, 77, 143), "Oceania": (15, 139, 141)}
 
 # famous long-haul places first: they stop the scroll better than the absolute cheapest
-WANT = ["NYC", "DXB", "BKK", "LAX"]
+# a different set of four each day
+POOL = ["NYC", "DXB", "BKK", "LAX", "HKG", "MIA", "TYO", "DPS", "YTO", "CUN", "CPT", "SIN"]
+start = (dt.date.today().toordinal() * 4) % len(POOL)
+WANT = POOL[start:] + POOL[:start]
 london = {d["to"]: d for d in feed["deals"] if d["from"] == "LON"}
-fares = [london[c] for c in WANT if c in london]
+fares = [london[c] for c in WANT if c in london][:4]
 day = lambda s: dt.date.fromisoformat(s).strftime("%#d %b")
 ease = lambda t: 1 - (1 - min(max(t, 0), 1)) ** 3
 

@@ -1,10 +1,11 @@
 // Turns the newest snapshot into web/data.js for the swipe feed. Run: node build-feed.mjs
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLACES, AIRLINES, region, SKIP_COUNTRIES } from './places.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
+const PROJECT = 620526; // Travelpayouts project for gonowflights.github.io
 const MARKER = '825036'; // Travelpayouts partner ID (public in links). Confirm clicks show in Reports.
 
 const snapRoot = join(ROOT, 'data', 'snapshots');
@@ -55,6 +56,35 @@ for (const file of readdirSync(join(snapRoot, day))) {
 // Keep yesterday's feed rather than publish a broken one.
 if (best.size < 50) throw new Error(`Only ${best.size} deals; feed not written`);
 mkdirSync(join(ROOT, 'web'), { recursive: true });
+
+// City-specific Tiqets partner links ("Things to do"). Cached; a failure leaves the plain link in place.
+const envFile = join(ROOT, '.env');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+const cacheFile = join(ROOT, 'data', 'partner-links.json');
+const links = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {};
+const tiqets = (city) => `https://www.tiqets.com/en/search?q=${encodeURIComponent(city)}`;
+const missing = [...new Set([...best.values()].map((d) => tiqets(d.city)))].filter((u) => !links[u]);
+if (process.env.TRAVELPAYOUTS_TOKEN) {
+  for (let i = 0; i < missing.length; i += 10) {
+    try {
+      const res = await fetch('https://api.travelpayouts.com/links/v1/create', {
+        method: 'POST',
+        headers: { 'X-Access-Token': process.env.TRAVELPAYOUTS_TOKEN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trs: PROJECT, marker: Number(MARKER), shorten: true,
+          links: missing.slice(i, i + 10).map((url) => ({ url, sub_id: 'site' })) }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      for (const l of (await res.json()).result.links) if (l.code === 'success') links[l.url] = l.partner_url;
+    } catch (e) {
+      console.log(`Partner links stopped: ${e.message}`);
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  writeFileSync(cacheFile, JSON.stringify(links, null, 1));
+}
+for (const d of best.values()) if (links[tiqets(d.city)]) d.todo = links[tiqets(d.city)];
+console.log(`Partner links: ${[...best.values()].filter((d) => d.todo).length} of ${best.size} fares`);
 const feed = { checked, deals: [...best.values()] };
 writeFileSync(join(ROOT, 'web', 'data.js'), `window.FEED = ${JSON.stringify(feed)};\n`);
 console.log(`Feed: ${feed.deals.length} deals from ${day}` + (unknown.size ? `; no name for: ${[...unknown].join(' ')}` : ''));

@@ -44,18 +44,18 @@ function route(d) {
   return svg;
 }
 
-// Things to do and places to stay. Plain links until the Travelpayouts partner links are added.
+// Things to do is a Tiqets partner link; places to stay is a plain link for now.
 function extras(d) {
   const q = encodeURIComponent(`${d.city}, ${d.country}`);
   // a same-day trip still needs a checkout date after check-in
   const checkout = d.back > d.out ? d.back : new Date(Date.parse(d.out) + 864e5).toISOString().slice(0, 10);
   const row = el('div', 'extras');
   for (const [label, url] of [
-    ['Things to do', `https://www.getyourguide.com/s/?q=${q}`],
+    ['Things to do', d.todo ?? `https://www.getyourguide.com/s/?q=${q}`],
     ['Places to stay', `https://www.booking.com/searchresults.html?ss=${q}&checkin=${d.out}&checkout=${checkout}`],
   ]) {
     const a = el('a', 'extra', label);
-    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.href = url; a.target = '_blank'; a.rel = url === d.todo ? 'noopener sponsored' : 'noopener';
     a.setAttribute('aria-label', `${label} in ${d.city}`);
     row.append(a);
   }

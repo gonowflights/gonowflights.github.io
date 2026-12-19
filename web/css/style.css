@@ -117,3 +117,4 @@ html:has(body.doc) { height: auto; }
 .actions { flex-wrap: wrap; }
 .note { width: 100%; margin: 6px 0 0; text-align: center; font-size: 12px; font-weight: 600; opacity: .85; }
 .steps li { margin-bottom: 8px; }
+.blurb { margin: 0 0 18px; font-size: 18px; font-weight: 600; }

@@ -133,6 +133,26 @@ function card(d) {
   return c;
 }
 
+// one card per destination, using the Tiqets link the fare already carries
+function activity(d) {
+  const c = el('article', 'card');
+  c.append(el('p', 'where', d.country), el('h2', d.city.length > 7 ? 'city long' : 'city', d.city), el('p', 'blurb', 'Tickets, tours and attractions'));
+  const go = el('a', 'go', 'See things to do');
+  go.href = d.todo; go.target = '_blank'; go.rel = 'noopener sponsored';
+  const actions = el('div', 'actions');
+  actions.append(go);
+  c.append(actions, el('p', 'small', 'Opens on Tiqets. You book and pay with them. We may earn commission.'));
+  if (window.PHOTOS?.includes(d.to)) {
+    const img = el('img', 'photo');
+    img.src = `assets/photos/${d.to}.jpg`;
+    img.alt = '';
+    img.loading = 'lazy';
+    c.classList.add('has-photo');
+    c.prepend(img);
+  }
+  return c;
+}
+
 function more() {
   // the flight feed never ends: after the last fare it goes round again in a new order
   if (state.shown && state.shown >= state.list.length) {
@@ -159,8 +179,14 @@ function render() {
   feed.scrollTop = 0;
   state.shown = 0;
   $('filters').hidden = state.tab !== 'flights';
-  if (state.tab !== 'flights') {
-    return message(state.tab === 'holidays' ? 'Holidays are next' : 'Activities are next', 'Only flights have real data so far.');
+  if (state.tab === 'activities') {
+    state.list = []; // stops the endless flight scroll adding fares here
+    const pics = window.PHOTOS || [];
+    const cities = [...new Map(deals.filter((d) => d.todo).map((d) => [d.to, d])).values()];
+    shuffle(cities).sort((x, y) => pics.includes(y.to) - pics.includes(x.to)).forEach((d) => feed.append(activity(d)));
+    if (!cities.length) message('No activities yet', 'Check back tomorrow.');
+    else feed.firstChild.classList.add('live');
+    return;
   }
   const max = Number($('max').value);
   const where = $('where').value;

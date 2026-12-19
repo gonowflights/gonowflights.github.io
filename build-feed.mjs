@@ -57,13 +57,14 @@ for (const file of readdirSync(join(snapRoot, day))) {
 if (best.size < 50) throw new Error(`Only ${best.size} deals; feed not written`);
 mkdirSync(join(ROOT, 'web'), { recursive: true });
 
-// City-specific Tiqets partner links ("Things to do"). Cached; a failure leaves the plain link in place.
+// Partner links for fares (Aviasales) and "Things to do" (Tiqets). Cached; a failure leaves the direct link in place.
 const envFile = join(ROOT, '.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 const cacheFile = join(ROOT, 'data', 'partner-links.json');
 const links = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {};
 const tiqets = (city) => `https://www.tiqets.com/en/search?q=${encodeURIComponent(city)}`;
-const missing = [...new Set([...best.values()].map((d) => tiqets(d.city)))].filter((u) => !links[u]);
+const wanted = [...new Set([...best.values()].flatMap((d) => [d.url, tiqets(d.city)]))];
+const missing = wanted.filter((u) => !links[u]);
 if (process.env.TRAVELPAYOUTS_TOKEN) {
   for (let i = 0; i < missing.length; i += 10) {
     try {
@@ -81,10 +82,15 @@ if (process.env.TRAVELPAYOUTS_TOKEN) {
     }
     await new Promise((r) => setTimeout(r, 700));
   }
-  writeFileSync(cacheFile, JSON.stringify(links, null, 1));
+  // keep only today's links so the cache does not grow for ever
+  writeFileSync(cacheFile, JSON.stringify(Object.fromEntries(wanted.filter((u) => links[u]).map((u) => [u, links[u]])), null, 1));
 }
-for (const d of best.values()) if (links[tiqets(d.city)]) d.todo = links[tiqets(d.city)];
-console.log(`Partner links: ${[...best.values()].filter((d) => d.todo).length} of ${best.size} fares`);
+let tracked = 0;
+for (const d of best.values()) {
+  if (links[tiqets(d.city)]) d.todo = links[tiqets(d.city)];
+  if (links[d.url]) { d.url = links[d.url]; tracked++; }
+}
+console.log(`Partner links: ${[...best.values()].filter((d) => d.todo).length} of ${best.size} fares (flights tracked: ${tracked})`);
 const feed = { checked, deals: [...best.values()] };
 writeFileSync(join(ROOT, 'web', 'data.js'), `window.FEED = ${JSON.stringify(feed)};\n`);
 console.log(`Feed: ${feed.deals.length} deals from ${day}` + (unknown.size ? `; no name for: ${[...unknown].join(' ')}` : ''));

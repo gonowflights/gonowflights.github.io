@@ -108,3 +108,9 @@ html:has(body.doc) { height: auto; }
 .burst { position: absolute; z-index: 3; font-size: 46px; color: #ff5a5f; pointer-events: none; opacity: 0; animation: burst .9s var(--d) ease-out forwards; }
 @keyframes burst { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), -190px) scale(1.3); } }
 .city.long { font-size: clamp(28px, 9vw, 40px); }
+/* destination photo fills the card; the globe becomes a small round map */
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.has-photo::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(5 12 28 / .55), transparent 28%, transparent 42%, rgb(5 12 28 / .92) 68%); }
+.live > .photo { animation: drift 9s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.16) translateY(-2%); } }
+.has-photo > .globe { left: 14px; top: 126px; width: 128px; height: 128px; z-index: 0; border-radius: 50%; border: 2px solid rgb(255 255 255 / .55); background: #0b1b3a; }

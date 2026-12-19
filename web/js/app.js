@@ -118,6 +118,14 @@ function card(d) {
     requestAnimationFrame(step);
   };
   window.addGlobe(c, d);
+  if (window.PHOTOS?.includes(d.to)) {
+    const img = el('img', 'photo');
+    img.src = `assets/photos/${d.to}.jpg`;
+    img.alt = '';
+    img.loading = 'lazy';
+    c.classList.add('has-photo');
+    c.prepend(img);
+  }
   return c;
 }
 
@@ -128,6 +136,9 @@ function more() {
     state.list = [...state.list].sort(() => Math.random() - .5);
     state.shown = 0;
   }
+  // cities with a photo come first
+  const pics = window.PHOTOS || [];
+  if (!state.shown) state.list = [...state.list].sort((a, b) => pics.includes(b.to) - pics.includes(a.to));
   const next = state.list.slice(state.shown, state.shown + BATCH);
   next.forEach((d) => feed.append(card(d)));
   state.shown += next.length;

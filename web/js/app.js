@@ -48,7 +48,7 @@ function card(d) {
   const c = el('article', 'card');
   c.dataset.region = d.region;
   
-  c.append(el('p', 'where', `${d.fromCity} → ${d.country}`), el('h2', 'city', d.city));
+  c.append(el('p', 'where', `${d.fromCity} → ${d.country}`), el('h2', d.city.length > 7 ? 'city long' : 'city', d.city));
 
   const price = el('p', 'price');
   price.append(el('b', '', `£${Math.round(d.price)}`), el('span', '', 'return, 1 adult'));

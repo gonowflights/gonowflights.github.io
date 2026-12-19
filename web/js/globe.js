@@ -45,6 +45,11 @@
       return [cx + R * lift * x1, cy - R * lift * y2, z2];
     };
 
+    const time = still ? 0 : now / 1000;
+    for (let i = 0; i < 45; i++) {
+      g.fillStyle = `rgba(255,255,255,${.25 + .35 * Math.abs(Math.sin(time * 1.4 + i))})`;
+      g.fillRect((i * 97.3) % w, (i * 53.7) % h, i % 7 ? 1.5 : 2.5, i % 7 ? 1.5 : 2.5);
+    }
     const sea = g.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
     sea.addColorStop(0, 'rgba(120,170,255,.34)');
     sea.addColorStop(1, 'rgba(4,10,30,.55)');
@@ -76,6 +81,11 @@
       g.fillText(code, x, y + 22);
     }
 
+    for (let i = 0; !still && i < 5; i++) {
+      const speed = 45 + i * 22, x = w + 80 - ((time * speed + i * 137) % (w + 160)), y = h * (.12 + .19 * i);
+      g.fillStyle = 'rgba(255,255,255,.10)';
+      for (const [dx, dy, r] of [[0, 0, 16], [18, -6, 20], [38, 2, 14]]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, 7); g.fill(); }
+    }
     const [px, py] = air(t), [qx, qy] = air(Math.min(t + .01, 1)), [ox, oy] = air(Math.max(t - .01, 0));
     g.save();
     g.translate(px, py); g.rotate(Math.atan2(qy - oy, qx - ox));
@@ -94,6 +104,7 @@
       cancelAnimationFrame(frame);
       active = e.target.querySelector('canvas'); start = performance.now();
       e.target.classList.add('live');
+      e.target.countUp?.();
       frame = requestAnimationFrame(loop);
     }
   }, { threshold: .6 });

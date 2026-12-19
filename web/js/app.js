@@ -93,11 +93,41 @@ function card(d) {
   about.href = 'about.html';
   small.append(about);
   c.append(rail, price, facts, actions, small);
+  c.append(el('i', 'progress'));
+  c.addEventListener('dblclick', (e) => {
+    if (e.target.closest('a, button')) return;
+    if (!saved.has(idOf(d))) heart.click();
+    const box = c.getBoundingClientRect();
+    for (let i = 0; i < 7; i++) {
+      const h = el('span', 'burst', '♥');
+      h.style.left = `${e.clientX - box.left}px`;
+      h.style.top = `${e.clientY - box.top}px`;
+      h.style.setProperty('--x', `${(Math.random() - .5) * 150}px`);
+      h.style.setProperty('--d', `${i * 45}ms`);
+      h.addEventListener('animationend', () => h.remove());
+      c.append(h);
+    }
+  });
+  c.countUp = () => {
+    const b = price.querySelector('b'), start = performance.now();
+    const step = (now) => {
+      const k = Math.min((now - start) / 700, 1);
+      b.textContent = `£${Math.round(d.price * (1 - (1 - k) ** 3))}`;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
   window.addGlobe(c, d);
   return c;
 }
 
 function more() {
+  // the flight feed never ends: after the last fare it goes round again in a new order
+  if (state.shown && state.shown >= state.list.length) {
+    if (state.savedOnly) return;
+    state.list = [...state.list].sort(() => Math.random() - .5);
+    state.shown = 0;
+  }
   const next = state.list.slice(state.shown, state.shown + BATCH);
   next.forEach((d) => feed.append(card(d)));
   state.shown += next.length;
@@ -150,7 +180,7 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   state.tab = b.dataset.tab; render();
 }));
 feed.addEventListener('scroll', () => {
-  if (feed.scrollTop + feed.clientHeight * 3 > feed.scrollHeight && state.shown < state.list.length) more();
+  if (feed.scrollTop + feed.clientHeight * 3 > feed.scrollHeight) more();
 }, { passive: true });
 
 render();

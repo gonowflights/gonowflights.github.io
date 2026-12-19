@@ -101,3 +101,9 @@ html:has(body.doc) { height: auto; }
 @keyframes pop { 50% { transform: scale(1.3); } }
 @media (max-height: 640px) { .globe { display: none; } .rail { bottom: auto; top: 130px; } }
 @media (prefers-reduced-motion: reduce) { .card * { animation: none !important; } }
+.card { overflow: hidden; touch-action: manipulation; user-select: none; }
+.progress { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--sunrise); transform-origin: left; transform: scaleX(0); }
+.live > .progress { animation: fill 4.5s linear infinite; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.burst { position: absolute; z-index: 3; font-size: 46px; color: #ff5a5f; pointer-events: none; opacity: 0; animation: burst .9s var(--d) ease-out forwards; }
+@keyframes burst { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), -190px) scale(1.3); } }

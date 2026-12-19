@@ -84,3 +84,4 @@ html:has(body.doc) { height: auto; }
   .price b { font-size: 44px; }
   .facts { margin: 10px 0; }
 }
+.filters[hidden] { display: none; }

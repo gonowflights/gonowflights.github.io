@@ -114,3 +114,6 @@ html:has(body.doc) { height: auto; }
 .live > .photo { animation: drift 9s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.16) translateY(-2%); } }
 .has-photo > .globe { left: 14px; top: 126px; width: 128px; height: 128px; z-index: 0; border-radius: 50%; border: 2px solid rgb(255 255 255 / .55); background: #0b1b3a; }
+.actions { flex-wrap: wrap; }
+.note { width: 100%; margin: 6px 0 0; text-align: center; font-size: 12px; font-weight: 600; opacity: .85; }
+.steps li { margin-bottom: 8px; }

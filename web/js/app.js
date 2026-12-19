@@ -74,7 +74,7 @@ function card(d) {
     heart.setAttribute('aria-pressed', saved.has(idOf(d)));
     $('savedCount').textContent = saved.size;
   });
-  actions.append(go);
+  actions.append(go, el('p', 'note', "You book on the seller's site. We never take your money."));
   const share = el('button', 'bubble');
   share.append(el('span', 'ico', '↗'), el('small', '', 'Share'));
   share.addEventListener('click', async () => {
@@ -91,7 +91,11 @@ function card(d) {
   const small = el('p', 'small', `${d.airline} · ${when}. Prices and seats can change; bags may cost extra. We may earn commission if you book. `);
   const about = el('a', '', 'About & privacy');
   about.href = 'about.html';
-  small.append(about);
+  const how = el('a', '', 'How it works');
+  how.href = 'about.html#how';
+  const contact = el('a', '', 'Email us: gonowflights@outlook.com');
+  contact.href = 'mailto:gonowflights@outlook.com?subject=Go%20Now%20question';
+  small.append(how, ' · ', contact, ' · ', about);
   c.append(rail, price, facts, actions, small);
   c.append(el('i', 'progress'));
   c.addEventListener('dblclick', (e) => {

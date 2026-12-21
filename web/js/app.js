@@ -21,6 +21,10 @@ function shuffle(items) {
   return a;
 }
 
+const ICON = {
+  todo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5a2 2 0 0 0 0 4v4.5h18v-4.5a2 2 0 0 1 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/></svg>',
+  stay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2.5A2.5 2.5 0 0 0 18.500 9H11v5"/><circle cx="7" cy="11" r="1.600"/></svg>',
+};
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const nights = (d) => Math.round((new Date(d.back) - new Date(d.out)) / 864e5);
@@ -36,7 +40,8 @@ function extras(d) {
     ['Places to stay', `https://www.booking.com/searchresults.html?ss=${q}&checkin=${d.out}&checkout=${checkout}`],
   ]) {
     const a = el('a', 'bubble');
-    a.append(el('span', 'ico', label === 'Things to do' ? '🎟️' : '🛏️'), el('small', '', label === 'Things to do' ? 'To do' : 'Stay'));
+    const ic = el('span', 'ico'); ic.innerHTML = label === 'Things to do' ? ICON.todo : ICON.stay;
+    a.append(ic, el('small', '', label === 'Things to do' ? 'To do' : 'Stay'));
     a.href = url; a.target = '_blank'; a.rel = url === d.todo ? 'noopener sponsored' : 'noopener';
     a.setAttribute('aria-label', `${label} in ${d.city}`);
     row.append(a);
@@ -44,11 +49,19 @@ function extras(d) {
   return row;
 }
 
+let seq = 0;
+const CLIPS = ['BCN', 'ROM', 'PAR', 'LIS', 'DXB', 'NYC', 'BKK'];
+const watcher = new IntersectionObserver((list) => list.forEach((e) => {
+  const v = e.target;
+  if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), { threshold: .4 });
+
 function card(d) {
-  const c = el('article', 'card');
+  const c = el('article', `card v${seq++ % 3}`);
   c.dataset.region = d.region;
+  c.dataset.city = d.city;
   
-  c.append(el('p', 'where', `${d.fromCity} → ${d.country}`), el('h2', d.city.length > 7 ? 'city long' : 'city', d.city));
+  c.append(el('p', 'where', `${d.fromCity} to ${d.country}`), el('h2', d.city.length > 7 ? 'city long' : 'city', d.city));
 
   const price = el('p', 'price');
   price.append(el('b', '', `£${Math.round(d.price)}`), el('span', '', 'return, 1 adult'));
@@ -74,7 +87,7 @@ function card(d) {
     heart.setAttribute('aria-pressed', saved.has(idOf(d)));
     $('savedCount').textContent = saved.size;
   });
-  actions.append(go, el('p', 'note', "You book on the seller's site. We never take your money."));
+  actions.append(go, el('p', 'note', "You book on the seller's site. We never take your money. We may earn commission if you book."));
   const share = el('button', 'bubble');
   share.append(el('span', 'ico', '↗'), el('small', '', 'Share'));
   share.addEventListener('click', async () => {
@@ -129,7 +142,16 @@ function card(d) {
     img.loading = 'lazy';
     c.classList.add('has-photo');
     c.prepend(img);
+    if (CLIPS.includes(d.to) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const v = el('video', 'photo clip');
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+      v.poster = img.src; v.dataset.src = `assets/clips/${d.to}.mp4`;
+      v.setAttribute('aria-hidden', 'true');
+      c.prepend(v); img.remove();
+      watcher.observe(v);
+    }
   }
+  if (d.stops === 0) c.append(el('span', 'badge', 'Direct'));
   return c;
 }
 

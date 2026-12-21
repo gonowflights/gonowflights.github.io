@@ -9,6 +9,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: #050c1c; color: var(--ink); }
 body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+:root { --display: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", system-ui, sans-serif; --orange: #ff7f36; }
 button, select { font: inherit; color: inherit; }
 button, select, a { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -50,9 +51,9 @@ button, select, a { -webkit-tap-highlight-color: transparent; }
 .route .head { fill: #ffa140; }
 
 .where { font-size: 14px; color: var(--soft); text-transform: uppercase; letter-spacing: .16em; font-weight: 600; }
-.city { font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif; font-size: clamp(38px, 12vw, 54px); line-height: 1.02; margin: 4px 0 14px; overflow-wrap: anywhere; }
+.city { font-family: var(--display); font-weight: 700; letter-spacing: -.01em; font-size: clamp(44px, 14vw, 64px); line-height: 1; margin: 4px 0 14px; overflow-wrap: anywhere; }
 .price { display: flex; align-items: baseline; gap: 10px; }
-.price b { font-size: 60px; line-height: 1; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.price b { font-family: var(--display); font-size: 76px; line-height: 1; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
 .price span { color: var(--soft); font-size: 14px; }
 .facts { display: grid; grid-template-columns: 1.4fr 1fr 1fr; margin: 16px 0; border-block: 1px dashed var(--line); }
 .facts div { padding: 10px 0; }
@@ -118,3 +119,57 @@ html:has(body.doc) { height: auto; }
 .note { width: 100%; margin: 6px 0 0; text-align: center; font-size: 12px; font-weight: 600; opacity: .85; }
 .steps li { margin-bottom: 8px; }
 .blurb { margin: 0 0 18px; font-size: 18px; font-weight: 600; }
+
+/* brand v2: same look as the videos. one typeface, solid orange, no gradients on buttons, no emoji */
+.logo { display: flex; align-items: center; gap: 8px; }
+.word { font: 700 15px var(--display); letter-spacing: .22em; }
+.tab { font-family: var(--display); letter-spacing: .02em; }
+.tab.is-on { border-bottom-color: var(--orange); }
+.where { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 14px; letter-spacing: .2em; color: #fff; }
+.where::before { content: ''; width: 9px; height: 9px; background: var(--orange); flex: none; }
+.price { flex-wrap: wrap; row-gap: 0; }
+.price::before { content: 'FROM'; width: 100%; font: 600 13px var(--display); letter-spacing: .24em; color: var(--soft); margin-bottom: 4px; }
+.facts { border-block: 1px solid var(--line); }
+.facts dt { font-family: var(--display); letter-spacing: .16em; }
+.facts dd { font-family: var(--display); font-weight: 600; font-size: 16px; }
+.go { background: var(--orange); border-radius: 10px; font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
+.go:active { background: #e9701f; }
+.heart, .extra { border-radius: 10px; }
+.progress { background: var(--orange); height: 3px; }
+.saved[aria-pressed="true"] { background: var(--orange); }
+.bubble .ico { border-radius: 12px; background: rgb(11 27 58 / .82); width: 46px; height: 46px; }
+.bubble .ico svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; }
+.bubble small { font-family: var(--display); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 10px; text-shadow: none; }
+.has-photo::before { background: linear-gradient(rgb(11 27 58 / .78), transparent 30%, transparent 38%, rgb(11 27 58 / .95) 66%); }
+.note, .small { color: rgb(255 255 255 / .86); }
+.page h1, .page h2 { font-family: var(--display); }
+
+/* brand v3: lively. real moving footage where we have it, three layouts that rotate down the feed */
+video.photo { object-fit: cover; }
+.live > video.photo { animation: none; }
+.card::after { content: attr(data-city); position: absolute; z-index: -1; left: -4%; top: 30%; font: 700 clamp(120px, 42vw, 190px)/1 var(--display); letter-spacing: -.03em;
+  color: transparent; -webkit-text-stroke: 1.500px rgb(255 255 255 / .16); white-space: nowrap; pointer-events: none; text-transform: uppercase; }
+.badge { position: absolute; left: 22px; bottom: calc(74px + env(safe-area-inset-bottom)); display: none; }
+.card .where { animation: none; }
+.card .badge { display: none; }
+/* layout 2: ticket. price sits on a tilted yellow ticket */
+.v1 .price { position: relative; display: block; background: var(--gold); color: var(--navy); width: max-content; padding: 6px 16px 8px; border-radius: 6px; transform: rotate(-3deg); margin: 4px 0 4px -4px; box-shadow: 0 8px 22px rgb(0 0 0 / .35); }
+.v1 .price::before { color: rgb(11 27 58 / .7); }
+.v1 .price b { color: var(--navy); font-size: 70px; }
+.v1 .price span { color: rgb(11 27 58 / .8); font-weight: 600; margin-left: 4px; }
+.v1 .price::after { content: ''; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: var(--navy); border-radius: 50%; }
+.v1::after { top: 24%; left: auto; right: -6%; transform: rotate(-90deg) translateX(-30%); transform-origin: right top; }
+/* layout 3: headline up top, facts as chips */
+.v2 { justify-content: flex-end; }
+.v2 .city { font-size: clamp(54px, 17vw, 78px); }
+.v2::after { top: 18%; left: 8%; -webkit-text-stroke-color: rgb(255 200 74 / .22); }
+.v2 .facts { display: flex; gap: 8px; border: 0; margin: 14px 0; }
+.v2 .facts div { background: rgb(11 27 58 / .8); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; flex: none; }
+.v2 .price b { font-size: 84px; }
+/* bounce-free entrance for the buttons */
+.live .city { animation-duration: .6s; }
+.card > * { flex-shrink: 0; }
+.v1 .price b { font-size: 58px; }
+.v1 .price { padding: 4px 14px 6px; }
+.v1 .facts { margin: 10px 0; }
+.v1 .facts div { padding: 7px 0; }
